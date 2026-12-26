@@ -1,100 +1,117 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
-export default function Vault() {
-  const [entries, setEntries] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function Vault({ databases, entries, activeDbId, onDeleteEntry }) {
+  const [revealed, setRevealed] = useState({});
+  const [copied, setCopied] = useState({});
+  const [search, setSearch] = useState("");
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
-  const fetchEntries = () => {
-    window.api.getAllEntries().then((entries) => {
-      setEntries(entries);
-      setLoading(false);
-    });
-  };
+  const activeDb = databases.find((d) => d.id === activeDbId);
 
-  useEffect(() => {
-    fetchEntries();
-  }, []);
-
-  const handleDelete = async (id) => {
-    const success = await window.api.deleteEntry(id);
-    if (success) {
-      fetchEntries();
+  const handleDelete = async (entryId) => {
+    if (deleteConfirmId === entryId) {
+      setDeleteConfirmId(null);
+      await onDeleteEntry(entryId);
+    } else {
+      setDeleteConfirmId(entryId);
     }
   };
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    // You could add a small toast notification here
+  const copyToClipboard = async (text, id, field) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied((c) => ({ ...c, [`${id}-${field}`]: true }));
+      setTimeout(() => setCopied((c) => ({ ...c, [`${id}-${field}`]: false })), 1200);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
-  if (loading) {
+  const filtered = entries.filter((e) => {
+    const q = search.toLowerCase();
     return (
-      <div style={{ padding: "20px", textAlign: "center" }}>
-        <h1 style={{ fontWeight: "400", fontSize: "28px" }}>Vault</h1>
-        <p style={{ opacity: 0.6 }}>Loading passwords...</p>
-      </div>
+      (e.account || "").toLowerCase().includes(q) ||
+      (e.username || "").toLowerCase().includes(q)
     );
-  }
+  });
 
   return (
-    <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
-        <h1 style={{ fontWeight: "400", fontSize: "28px", margin: 0 }}>Vault</h1>
-        <div style={{ fontSize: "12px", color: "#858585" }}>{entries.length} items</div>
+    <div style={{ width: "100%" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
+        <input
+          style={{
+            width: "200px", padding: "8px 12px", borderRadius: "6px",
+            border: "1px solid #d0d0d0", fontSize: "13px",
+            backgroundColor: "#ffffff", color: "#333333",
+            boxSizing: "border-box", outline: "none"
+          }}
+          placeholder="Search accounts…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
-      {entries.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "48px", opacity: 0.5 }}>
-          <p style={{ fontSize: "40px", marginBottom: "8px" }}>📁</p>
-          <p>No passwords stored yet. Go to Generator to create one!</p>
+      {filtered.length === 0 ? (
+        <div style={{
+          padding: "40px", textAlign: "center", color: "#999999"
+        }}>
+          <p style={{ fontSize: "40px", marginBottom: "8px" }}>🔐</p>
+          <p style={{ color: "#666666", fontSize: "16px", fontWeight: "500" }}>
+            {entries.length === 0 ? "No passwords stored" : "No results match your search."}
+          </p>
+          <p style={{ color: "#999999", fontSize: "13px", marginTop: "8px" }}>
+            {entries.length === 0 ? "Use the right panel to add your first password." : ""}
+          </p>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "1px", backgroundColor: "#333", borderRadius: "8px", overflow: "hidden", border: "1px solid #333" }}>
-          {entries.map((entry) => (
-            <div
-              key={entry.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "12px 16px",
-                backgroundColor: "#252526",
-                transition: "background 0.2s"
-              }}
-            >
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontWeight: "500", fontSize: "14px", marginBottom: "2px" }}>
-                  {entry.title || "Untitled"}
-                </span>
-                <span style={{ fontSize: "12px", color: "#858585", fontFamily: "monospace" }}>
-                  ••••••••••••••••
-                </span>
+        <div style={{ width: "100%" }}>
+          {filtered.map((entry) => (
+            <div key={entry.id} style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              padding: "12px 8px", borderBottom: "1px solid #e0e0e0",
+              fontSize: "13px", backgroundColor: "#ffffff",
+              cursor: "default"
+            }}>
+              <div style={{ flex: 1, paddingRight: "12px", fontWeight: "500", color: "#333333" }}>
+                {entry.account}
               </div>
-              <div style={{ display: "flex", gap: "8px" }}>
-                <button
-                  onClick={() => copyToClipboard(entry.password)}
-                  style={{
-                    backgroundColor: "#007aff",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "4px",
-                    padding: "4px 12px",
-                    fontSize: "12px",
-                    cursor: "pointer"
-                  }}
-                >
-                  Copy
-                </button>
+              <div style={{ flex: 1, paddingRight: "12px", fontSize: "12px", color: "#666666", fontFamily: "ui-monospace, Menlo, monospace" }}>
+                {entry.username || "—"}
+              </div>
+              <div style={{ flex: 1, paddingRight: "12px", fontSize: "12px", color: "#333333" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>
+                    {revealed[entry.id] ? entry.password : "••••••••••••"}
+                  </span>
+                  <button
+                    onClick={() => setRevealed((r) => ({ ...r, [entry.id]: !r[entry.id] }))}
+                    style={{
+                      backgroundColor: "#ffffff", border: "1px solid #d0d0d0",
+                      borderRadius: "5px", padding: "3px 9px",
+                      fontSize: "11px", cursor: "pointer", color: "#333333"
+                    }}
+                  >
+                    {revealed[entry.id] ? "Hide" : "Show"}
+                  </button>
+                  <button
+                    onClick={() => copyToClipboard(entry.password, entry.id, "p")}
+                    style={{
+                      backgroundColor: "#ffffff", border: "1px solid #d0d0d0",
+                      borderRadius: "5px", padding: "3px 9px",
+                      fontSize: "11px", cursor: "pointer", color: "#333333"
+                    }}
+                  >
+                    {copied[`${entry.id}-p`] ? "Copied!" : "Copy"}
+                  </button>
+                </div>
+              </div>
+              <div style={{ width: "70px", textAlign: "right" }}>
                 <button
                   onClick={() => handleDelete(entry.id)}
                   style={{
-                    backgroundColor: "transparent",
-                    color: "#ff453a",
-                    border: "1px solid #ff453a",
-                    borderRadius: "4px",
-                    padding: "4px 12px",
-                    fontSize: "12px",
-                    cursor: "pointer"
+                    backgroundColor: "#ffffff", border: "1px solid #d0d0d0",
+                    borderRadius: "5px", padding: "4px 10px",
+                    fontSize: "11px", cursor: "pointer", color: "#333333"
                   }}
                 >
                   Delete

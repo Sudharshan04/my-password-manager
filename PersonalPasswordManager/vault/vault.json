@@ -1,0 +1,17 @@
+{
+  "databases": [
+    {
+      "id": "41c4e46926837b6d",
+      "name": "My Personal Vault",
+      "salt": "87d33f9e5794700d0026603aee07c935",
+      "passwordHash": "2c4cc419003c46a74ee6727e13bb23efc3ce6fb4829b62233906ef22f63cafd8154c0c9a14e84fdcb48e80b82e7a4da4e88d026eed003fa34d97e250260f3b28",
+      "entriesEncrypted": {
+        "iv": "82966a162871042bfe4e92f4",
+        "tag": "a44ebf454a86876f4e110d8c525825b6",
+        "data": "2412bc1418d8e2484b4e2c9cb33c12d832d9bfb07a8f40eec371fa14c82ab3123b7f451e081de59901855dbe473802f2434c1ab4ce0e5154d34fae42511db5c7767c13fa7ba5ddbaf605d792560737742fa0698a05d039ea6229e90c494810b98d851c428e2127a681e16d1556c50dba22081e86debd0a883b8ca116c87a6495835de1b99b482cf20bf91c08eb9ffadf082859989165df090472"
+      },
+      "entryCount": 1,
+      "createdAt": "2026-12-25T19:31:32.563Z"
+    }
+  ]
+}

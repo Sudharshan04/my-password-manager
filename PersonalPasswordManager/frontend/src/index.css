@@ -1,29 +1,283 @@
-/* macOS-inspired dark mode base */
-body {
+/* Black & White only theme */
+* {
+  box-sizing: border-box;
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
-    'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
-    'Helvetica Neue', sans-serif;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #1a1a1f;
-  color: #e5e5e7;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  background-color: #ffffff;
+  color: #000000;
   min-height: 100vh;
 }
 
-/* Light mode fallback */
-@media (prefers-color-scheme: light) {
-  body {
-    background: #f5f5f7;
-    color: #1d1d1f;
-  }
+/* App layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-  color: #e5e5e7;
-  background: #2c2c2e;
-  padding: 2px 6px;
-  border-radius: 4px;
+/* Header */
+.app-header {
+  height: 56px;
+  border-bottom: 1px solid #000000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background-color: #ffffff;
+}
+
+.app-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #000000;
+}
+
+/* Main content */
+.app-main {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.vault-section {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.vault-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid #000000;
+}
+
+.section-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.db-count {
+  font-size: 12px;
+  color: #000000;
+}
+
+/* Cards */
+.card,
+.card-title {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #000000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #000000;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  color: #000000;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+/* Forms */
+.form-group {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 12px;
+  color: #000000;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #000000;
+  background-color: #ffffff;
+  font-size: 14px;
+  color: #000000;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: #000000;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Buttons */
+.btn {
+  border: 1px solid #000000;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.btn-primary {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.btn-add {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.btn-view {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+/* Database cards */
+.databases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.database-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid #000000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.db-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.db-name {
+  font-size: 16px;
+  color: #000000;
+}
+
+.db-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #000000;
+}
+
+.empty-emoji {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.empty-title {
+  font-size: 24px;
+  color: #000000;
+  margin-bottom: 8px;
+}
+
+.empty-subtitle {
+  font-size: 14px;
+  color: #000000;
+  margin-bottom: 24px;
+}
+
+/* Entries list */
+.entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entry-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid #000000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.entry-title {
+  font-size: 15px;
+  color: #000000;
+}
+
+.entry-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: #000000;
+  flex: 1;
+}
+
+.btn-ghost {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+  padding: 6px 12px;
+}
+
+/* Side nav active state */
+.btn-active {
+  background-color: #000000;
+  color: #ffffff;
 }

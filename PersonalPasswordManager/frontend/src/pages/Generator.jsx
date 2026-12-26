@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { generatePassword, storePassword } from "../services/api";
+import { generatePassword } from "../services/api";
 
-export default function Generator() {
+export default function Generator({ activeDbId, onAddEntry }) {
   const [password, setPassword] = useState("");
-  const [title, setTitle] = useState("");
+  const [account, setAccount] = useState("");
+  const [username, setUsername] = useState("");
   const [length, setLength] = useState(16);
   const [storing, setStoring] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -16,95 +17,146 @@ export default function Generator() {
 
   const handleStore = async (e) => {
     e.preventDefault();
-    if (!password) return;
+    if (!account || !password || !activeDbId) return;
     setStoring(true);
     try {
-      await storePassword({ password, title: title || "Generated Password" });
+      await onAddEntry({
+        account,
+        username,
+        password,
+      });
       setSuccess(true);
-      setTitle("");
+      setStoring(false);
+      setAccount("");
+      setUsername("");
+      setPassword("");
+      setSuccess(false);
     } catch (error) {
       console.error("Failed to store password:", error);
-    } finally {
       setStoring(false);
     }
   };
 
   return (
-    <div style={{ maxWidth: "480px" }}>
-      <h1 style={{ fontWeight: "400", fontSize: "28px", marginBottom: "24px" }}>Password Generator</h1>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "10px"
+    }}>
 
-      <div style={{ backgroundColor: "#252526", padding: "20px", borderRadius: "8px", border: "1px solid #333", marginBottom: "20px" }}>
-        <div style={{ marginBottom: "16px" }}>
-          <label style={{ display: "block", fontSize: "12px", color: "#858585", marginBottom: "6px" }}>Length: {length}</label>
-          <input
-            type="range"
-            min="8"
-            max="32"
-            value={length}
-            onChange={(e) => setLength(e.target.value)}
-            style={{ width: "100%" }}
-          />
-        </div>
+      <label style={{ fontSize: "12px", color: "#666666", display: "block", marginBottom: "4px" }}>
+        Account
+      </label>
+      <input
+        style={{
+          width: "100%", padding: "9px", borderRadius: "6px",
+          border: "1px solid #d0d0d0", fontSize: "13px",
+          backgroundColor: "#ffffff", color: "#333333",
+          boxSizing: "border-box"
+        }}
+        value={account}
+        onChange={(e) => setAccount(e.target.value)}
+        placeholder="GitHub"
+        required
+      />
 
-        <button
-          onClick={handleGenerate}
-          style={{
-            backgroundColor: "#007aff",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            padding: "8px 16px",
-            fontSize: "14px",
-            fontWeight: "500",
-            cursor: "pointer",
-            width: "100%"
-          }}
-        >
-          Generate New Password
-        </button>
+      <label style={{ fontSize: "12px", color: "#666666", display: "block", marginBottom: "4px", marginTop: "12px" }}>
+        Username
+      </label>
+      <input
+        style={{
+          width: "100%", padding: "9px", borderRadius: "6px",
+          border: "1px solid #d0d0d0", fontSize: "13px",
+          backgroundColor: "#ffffff", color: "#333333",
+          boxSizing: "border-box"
+        }}
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        placeholder="you@example.com"
+      />
 
-        {password && (
-          <div style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div style={{ padding: "10px", backgroundColor: "#1e1e1e", borderRadius: "6px", fontFamily: "monospace", fontSize: "16px", textAlign: "center", border: "1px solid #444" }}>
-              {password}
-            </div>
-
-            <form onSubmit={handleStore} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              <input
-                type="text"
-                placeholder="Account Title (e.g. GitHub, Apple ID)"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                style={{
-                  padding: "8px 12px",
-                  borderRadius: "6px",
-                  border: "1px solid #444",
-                  backgroundColor: "#1e1e1e",
-                  color: "white",
-                  fontSize: "13px"
-                }}
-              />
-              <button
-                type="submit"
-                disabled={storing}
-                style={{
-                  backgroundColor: "#34c759",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "6px",
-                  padding: "8px 16px",
-                  fontSize: "14px",
-                  fontWeight: "500",
-                  cursor: "pointer"
-                }}
-              >
-                {storing ? "Saving..." : "Save to Vault"}
-              </button>
-            </form>
-            {success && <p style={{ color: "#34c759", fontSize: "12px", textAlign: "center", margin: 0 }}>Successfully saved to vault!</p>}
-          </div>
-        )}
+      <label style={{ fontSize: "12px", color: "#666666", display: "block", marginBottom: "4px", marginTop: "12px" }}>
+        Length
+      </label>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
+        <input
+          type="range"
+          min="8"
+          max="32"
+          defaultValue={16}
+          onChange={(e) => setLength(e.target.value)}
+          style={{ flex: 1, height: "6px", cursor: "pointer" }}
+        />
+        <span style={{ fontSize: "12px", color: "#666666", minWidth: "25px", textAlign: "right" }}>
+          {length}
+        </span>
       </div>
+
+      <button
+        onClick={handleGenerate}
+        style={{
+          width: "100%", backgroundColor: "#ffffff", color: "#333333",
+          border: "1px solid #d0d0d0", borderRadius: "6px",
+          padding: "10px", fontSize: "13px", fontWeight: "500",
+          cursor: "pointer", marginBottom: "14px"
+        }}
+      >
+        Generate Password
+      </button>
+
+      {password && (
+        <div style={{ width: "100%" }}>
+          <label style={{ fontSize: "12px", color: "#666666", display: "block", marginBottom: "4px" }}>
+            Generated Password
+          </label>
+          <div style={{
+            padding: "12px", borderRadius: "6px",
+            border: "1px solid #d0d0d0",
+            fontFamily: "monospace", fontSize: "15px",
+            textAlign: "center", color: "#333333",
+            fontWeight: "500",
+            marginBottom: "10px",
+            wordBreak: "break-all",
+            backgroundColor: "#ffffff"
+          }}>
+            {password}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            {success && (
+              <span style={{ fontSize: "12px", color: "#666666", fontWeight: "500" }}>
+                ✅ Saved!
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleStore}
+              disabled={storing || !activeDbId}
+              style={{
+                backgroundColor: "#333333", color: "#ffffff",
+                border: "none", borderRadius: "6px",
+                padding: "10px 16px", fontSize: "13px",
+                fontWeight: "500", cursor: activeDbId ? "pointer" : "not-allowed",
+                marginLeft: "auto"
+              }}
+            >
+              {storing ? "Saving..." : "Save to Vault"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!activeDbId && (
+        <div style={{
+          padding: "12px", borderRadius: "6px",
+          border: "1px solid #d0d0d0",
+          textAlign: "center", color: "#999999", fontSize: "12px",
+          marginTop: "10px", backgroundColor: "#f5f5f5"
+        }}>
+          Unlock a database first
+        </div>
+      )}
     </div>
   );
 }
